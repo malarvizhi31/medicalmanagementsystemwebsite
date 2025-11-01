@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scan Patient</title>
+    <style>
+        body { font-family: Arial; background: linear-gradient(120deg, #89f7fe, #66a6ff); color: #333; }
+        .container { max-width: 600px; margin: 50px auto; padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.2);}
+        input, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; }
+        img { display: block; margin: 20px auto; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Scan Patient</h2>
+    <input type="text" id="patientCode" placeholder="Enter Patient Code">
+    <button onclick="scanPatient()">Fetch Patient</button>
+    <p id="status"></p>
+    <div id="patientDetails" style="display:none;">
+        <p><strong>Name:</strong> <span id="name"></span></p>
+        <p><strong>Email:</strong> <span id="email"></span></p>
+        <p><strong>Phone:</strong> <span id="phone"></span></p>
+        <p><strong>QR Code:</strong></p>
+        <img id="qrCode" src="" alt="QR Code">
+    </div>
+</div>
+
+<script>
+async function scanPatient() {
+    const code = document.getElementById('patientCode').value.trim();
+    if(!code) { document.getElementById('status').innerText = "Enter patient code"; return; }
+
+    try {
+        const res = await fetch(`http://localhost:8080/api/patients/code/${code}`);
+        if(!res.ok) throw new Error("Patient not found");
+        const patient = await res.json();
+
+        document.getElementById('name').innerText = patient.name;
+        document.getElementById('email').innerText = patient.email;
+        document.getElementById('phone').innerText = patient.phone;
+
+        // Fetch QR Code
+        const qrRes = await fetch(`http://localhost:8080/api/patients/${patient.id}/qrcode`);
+        const qrData = await qrRes.json();
+        document.getElementById('qrCode').src = `data:image/png;base64,${qrData.qrCode}`;
+
+        document.getElementById('patientDetails').style.display = "block";
+        document.getElementById('status').innerText = "";
+    } catch(err) {
+        console.error(err);
+        document.getElementById('status').innerText = "Error: " + err.message;
+        document.getElementById('patientDetails').style.display = "none";
+    }
+}
+</script>
+</body>
+</html>

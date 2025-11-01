@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Appointment System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e0f7fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            width: 400px;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 0 16px rgba(0, 0, 0, 0.2);
+        }
+        h2 {
+            text-align: center;
+            color: #00796b;
+        }
+        label {
+            margin-top: 10px;
+            display: inline-block;
+            color: #004d40;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #b2dfdb;
+            margin-top: 5px;
+            background: #e0f2f1;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #00796b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover {
+            background: #004d40;
+        }
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Book Appointment</h2>
+
+    <label for="patientId">Patient ID:</label>
+    <input type="text" id="patientId" placeholder="Enter Patient ID">
+
+    <label for="doctorName">Doctor Name:</label>
+    <input type="text" id="doctorName" placeholder="Enter Doctor Name">
+
+    <label for="appointmentDate">Appointment Date:</label>
+    <input type="date" id="appointmentDate">
+
+    <label for="description">Description:</label>
+    <textarea id="description" rows="3" placeholder="Enter Description (optional)"></textarea>
+
+    <button onclick="addAppointment()">Add Appointment</button>
+
+    <p id="message"></p>
+</div>
+
+<script>
+    function addAppointment() {
+        const patientId = document.getElementById('patientId').value;
+        const doctorName = document.getElementById('doctorName').value;
+        const appointmentDate = document.getElementById('appointmentDate').value;
+        const description = document.getElementById('description').value;
+
+        const appointmentData = {
+            doctorName: doctorName,
+            appointmentDate: appointmentDate,
+            description: description
+        };
+
+        fetch(`http://localhost:8080/api/appointments/register/${patientId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(appointmentData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("Backend Response:", data);
+            document.getElementById("message").innerText = "✅ Appointment Added Successfully!";
+            document.getElementById("message").style.color = "green";
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            document.getElementById("message").innerText = "❌ Connection error!";
+            document.getElementById("message").style.color = "red";
+        });
+    }
+</script>
+
+</body>
+</html>

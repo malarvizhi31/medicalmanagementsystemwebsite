@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Appointments</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 0 8px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background: #007bff; color: white; }
+        button { margin-bottom: 15px; padding: 8px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+<h2>All Appointments</h2>
+<button id="reloadBtn">🔄 Reload Appointments</button>
+
+<table id="appointmentsTable">
+    <thead>
+        <tr>
+            <th>Appointment ID</th>
+            <th>Patient ID</th>
+            <th>Patient Name</th>
+            <th>Doctor Name</th>
+            <th>Date</th>
+            <th>Reason</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="6">Loading...</td></tr>
+    </tbody>
+</table>
+
+<script>
+async function loadAppointments() {
+    const tableBody = document.querySelector("#appointmentsTable tbody");
+    tableBody.innerHTML = "<tr><td colspan='6'>Loading...</td></tr>";
+
+    try {
+        const res = await fetch("http://localhost:8080/api/appointments/view");
+        if (!res.ok) throw new Error("Failed to fetch");
+
+        const appointments = await res.json();
+
+        if (appointments.length === 0) {
+            tableBody.innerHTML = "<tr><td colspan='6'>No appointments found</td></tr>";
+            return;
+        }
+
+        tableBody.innerHTML = "";
+        appointments.forEach(a => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${a.id}</td>
+                <td>${a.patientId}</td>
+                <td>${a.patientName}</td>
+                <td>${a.doctorName}</td>
+                <td>${a.appointmentDate}</td>
+                <td>${a.reason}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+    } catch (error) {
+        console.error("Error loading appointments:", error);
+        tableBody.innerHTML = "<tr><td colspan='6'>Error loading data</td></tr>";
+    }
+}
+
+document.getElementById("reloadBtn").addEventListener("click", loadAppointments);
+loadAppointments();
+</script>
+</body>
+</html>

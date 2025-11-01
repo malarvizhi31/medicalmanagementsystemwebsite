@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Patients</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 0 8px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background: #007bff; color: white; }
+        button { margin-bottom: 15px; padding: 8px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h2>All Patients</h2>
+    <button id="reloadBtn">🔄 Reload Patients</button>
+
+    <table id="patientsTable">
+        <thead>
+            <tr>
+                <th>Patient ID</th>
+                <th>Patient Code</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Age</th>
+                <th>Blood Group</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="8">Loading...</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        async function loadPatients() {
+            const tableBody = document.querySelector("#patientsTable tbody");
+            tableBody.innerHTML = "<tr><td colspan='8'>Loading...</td></tr>";
+
+            try {
+                const res = await fetch("http://localhost:8080/api/patients/view");
+                if (!res.ok) throw new Error("Failed to fetch patients");
+
+                const patients = await res.json();
+                console.log("Patients fetched:", patients);
+
+                if (!patients || patients.length === 0) {
+                    tableBody.innerHTML = "<tr><td colspan='8'>No patients found</td></tr>";
+                    return;
+                }
+
+                tableBody.innerHTML = "";
+                patients.forEach(p => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${p.id || 'N/A'}</td>
+                        <td>${p.patientCode || 'N/A'}</td>
+                        <td>${p.name || 'N/A'}</td>
+                        <td>${p.email || 'N/A'}</td>
+                        <td>${p.phone || 'N/A'}</td>
+                        <td>${p.address || 'N/A'}</td>
+                        <td>${p.age || 'N/A'}</td>
+                        <td>${p.bloodGroup || 'N/A'}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+            } catch (err) {
+                console.error("Error loading patients:", err);
+                tableBody.innerHTML = "<tr><td colspan='8'>Error loading data</td></tr>";
+            }
+        }
+
+        document.getElementById("reloadBtn").addEventListener("click", loadPatients);
+        loadPatients();
+    </script>
+</body>
+</html>
